@@ -13,5 +13,32 @@ The artifacts for each session can be found within the "Sessions" folder. Each s
 
 Other artifacts may include diagrams, in the case of the Discussion sessions, and code, in the case of the Live Code sessions.
 
+### Using the Monorepo Structure for Mini Code Projects
+On 12/23/2026, I ported the repo to a monorepo. Moving forward, when trying new live-coding exercises:
+1. Create the session-specific folder under /sessions, following the current folder naming pattern (YYYY-MM-DD-[topic])
+2. Add a MEETING_NOTES.md in the session-specific folder
+3. Generate the project:
+```
+# React with Vite; use --template react-ts for TypeScript
+yarn create vite my-topic-exercise --template react --no-interactive
+
+# Next.js
+yarn create next-app my-topic-exercise --yes --use-yarn --disable-git
+```
+4. Navigate back out to the root, install packages, and run the project:
+```
+cd ../..
+yarn install
+yarn ws my-topic-exercise dev
+```
+Use `yarn dev` because `yarn start` won't work for Vite and un-built NextJS apps.
+
+Some important details:
+- Projects must sit at /sessions/*/[project], according the workspaces mapping I've defined in the root `package.json`.
+- Use unique, specific names for the projects. `yarn ws` finds the workspaces by the `name` attribute in their individual `package.json`s.
+- If you set up a project without a generator and write a `package.json` by hand, be sure to add a `version` attribute to it or Yarn 1 will skip it. The Vite/NextJS template genertors will add it automatically.
+- Keep only the root lockfile! If any get generated in the `sessions/*/*` level, delete them.
+- Add packages to the projects themselves, not the root: `yarn workspace <project> add <package>
+
 ## Topics
 Find a backlog of interesting topics to tackle in future labs in the issues for this project.
