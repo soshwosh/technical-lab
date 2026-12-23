@@ -1,0 +1,12 @@
+{
+  "name": "technical-lab",
+  "private": true,
+  "packageManager": "yarn@1.22.22",
+  "scripts": {
+    "ws": "f() { yarn workspace \"$1\" \"${2:-start}\"; }; f",
+    "wi": "yarn workspaces info"
+  },
+  "workspaces": [
+    "sessions/*/*"
+  ]
+}
