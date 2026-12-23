@@ -1,21 +1,32 @@
 import './App.css';
-import {useOptimistic, startTransition} from 'react';
+import { useState, useOptimistic, startTransition } from 'react';
 
-function LikeablePost({likeCount}){
+function LikeablePost(){
+    const [likeCount, setLikeCount] = useState(10);
+    const [serverStatus, setServerStatus] = useState("Not run yet");
     const [optimisticLikeCount, setOptimisticLikeCount] = useOptimistic(likeCount);
 
-    function mockHandleLikeAction() {
-      setTimeout(5000);
-      return (Math.random() >= 0.5);
+    function mockServerRequest(ms) {
+      return new Promise(resolve => 
+        setTimeout(() => resolve((Math.random() >= 0.5)), ms)
+      );
     }
 
     function handleClick() {
+      setServerStatus("running...")
+
       startTransition(async () => {
-        setOptimisticLikeCount(optimisticLikeCount + 1);
-
-        const res = await mockHandleLikeAction();
-
+        setOptimisticLikeCount(current => current + 1); 
+        const success = await mockServerRequest(3000);
         
+        startTransition(async () => {
+          if (success) {
+            setLikeCount(current => current + 1)
+            setServerStatus("success")
+          } else {
+            setServerStatus("failure")
+          }
+        })
       })
     }
 
@@ -23,7 +34,8 @@ function LikeablePost({likeCount}){
       <>
         <h1>useOptimistic exercise</h1>
         <button onClick={handleClick}>Like</button>
-        <p>{likeCount}</p>
+        <p>Server Status: {serverStatus}</p>
+        <p>Likes: {optimisticLikeCount}</p>
       </>
     );
 }
@@ -32,7 +44,7 @@ function LikeablePost({likeCount}){
 function App() {
   return (
     <div className="App">
-      <LikeablePost likeCount={10}/>
+      <LikeablePost />
     </div>
   );
 }
